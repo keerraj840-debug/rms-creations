@@ -23,7 +23,7 @@ import { CookieConsentService } from '../../services/cookie-consent.service';
               <span>Your Privacy & Cookie Choices</span>
             </div>
             <p class="leading-relaxed text-xs md:text-sm text-stone-600 dark:text-stone-400">
-              We use essential browser storage for shopping cart, secure authentication, and theme preferences. With your consent, we also use aggregated Google Analytics to improve your gifting journey. Under India's Digital Personal Data Protection Act, 2023, you have full control over non-essential tracking.
+              We use essential storage for your cart, sign-in and preferences. Google Analytics runs only if you allow it.
             </p>
             <div class="flex items-center gap-3 text-xs pt-0.5">
               <a

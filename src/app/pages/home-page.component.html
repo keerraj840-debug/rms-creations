@@ -1,0 +1,40 @@
+<app-site-layout [hideFloatingAction]="true">
+  <main class="studio">
+    <section class="opening">
+      <figure>
+        <img [src]="photo" alt="An open pink gift box with chocolate bars and gold-wrapped chocolates" fetchpriority="high">
+        @if (featured(); as hamper) {
+          <figcaption><a [routerLink]="['/product', hamper.id]">{{ hamper.name.replace(trailingPrice, '') }} · ₹{{ hamper.price }} <span aria-hidden="true">↗</span></a></figcaption>
+        }
+      </figure>
+      <div class="intro">
+        <h1>A gift worth<br><em>opening.</em></h1>
+        <p>Here in Navi Mumbai, we pack chocolates, keepsakes and little surprises into boxes you can give just as they are.</p>
+        <div class="actions"><a class="shop-action" routerLink="/shop">Shop hampers</a><a class="quiet" routerLink="/build-hamper">Build your own</a></div>
+      </div>
+    </section>
+    <section class="shelf">
+      <header><h2>Available hampers</h2><a class="quiet" routerLink="/shop">Shop all hampers</a></header>
+      @switch (state()) {
+        @case ('loading') { <p role="status">Loading hampers…</p> }
+        @case ('failed') { <p role="alert">We couldn’t load the hampers. <button class="quiet" (click)="load()">Try again</button></p> }
+        @case ('ready') {
+          @if (!products().length) { <p>There are no ready-made hampers available right now.</p> }
+          <div class="gifts">
+            @for (gift of selection(); track gift.id) {
+              <a [routerLink]="['/product', gift.id]">
+                <img [src]="gift.image" [alt]="gift.name" loading="lazy">
+                <h3>{{ gift.name.replace(trailingPrice, '') }}</h3><strong>₹{{ gift.price }}</strong><p>{{ gift.description }}</p>
+              </a>
+            }
+          </div>
+        }
+      }
+    </section>
+    <section class="custom">
+      <img src="assets/gallery/girls_149.jpeg" alt="A studio box with a pink scrunchie, earrings and chocolate nestled in shredded paper" loading="lazy">
+      <div><h2>What would you<br>put in their box?</h2><p>Choose the items they’d love and see the total as you go.</p><a class="shop-action" routerLink="/build-hamper">Choose your items</a></div>
+    </section>
+    <section class="bulk"><h2>Gifts for a whole guest list</h2><p>Planning wedding return gifts or an office order? Tell us how many you need, your budget per hamper and the event date.</p><a class="quiet" [href]="bulkUrl">Ask about a bulk order</a></section>
+  </main>
+</app-site-layout>

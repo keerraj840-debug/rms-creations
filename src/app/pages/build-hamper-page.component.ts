@@ -36,6 +36,7 @@ interface ItemVisualMeta {
         <header class="shrink-0 bg-white dark:bg-[#1A1614] border-b border-[#EADFD2] dark:border-stone-800 shadow-2xs z-20 px-3 sm:px-6 py-2">
           <div class="mx-auto flex flex-col md:flex-row md:items-center justify-between gap-2">
 
+            <h1 class="studio-title">Choose your items</h1>
             <!-- Title & Occasions -->
             <div class="flex items-center gap-2 overflow-hidden w-full md:w-auto justify-between md:justify-start">
               <div class="shrink-0 hidden sm:flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#57251C] dark:text-[#D9C3B9]">
@@ -220,10 +221,10 @@ interface ItemVisualMeta {
                 <p class="font-semibold">Loading treats and snacks...</p>
               </div>
 
-              <!-- Empty State -->
-              <div *ngIf="!isLoadingItems && filteredCatalogueProducts.length === 0" class="p-8 text-center bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-200 dark:border-stone-800">
+              <p *ngIf="catalogueFailed" role="alert">We couldn’t load the items. <button class="underline" (click)="loadCatalogueItems()">Try again</button></p>
+              <div *ngIf="!isLoadingItems && !catalogueFailed && filteredCatalogueProducts.length === 0" class="p-8 text-center bg-white dark:bg-stone-900 rounded-2xl border border-dashed border-stone-200 dark:border-stone-800">
                 <i class="fa-solid fa-box-open text-2xl text-stone-400 mb-2"></i>
-                <p class="text-xs font-semibold text-stone-600 dark:text-stone-400">No matching items found</p>
+                <p class="text-xs font-semibold text-stone-600 dark:text-stone-400">{{ allCatalogueProducts.length ? 'No matching items found' : 'There are no items available right now' }}</p>
                 <button (click)="catalogueSearchQuery = ''; selectedCategoryFilter = 'All Items'" class="mt-2 text-xs text-[#57251C] underline font-semibold cursor-pointer">
                   Reset search filter
                 </button>
@@ -507,7 +508,7 @@ interface ItemVisualMeta {
             <!-- 2. Inclusions Scroll List (Flex-1: Takes remaining height, scrolls smoothly inside) -->
             <div class="flex-1 min-h-0 overflow-y-auto custom-scrollbar my-2 p-2 rounded-2xl border border-stone-200 dark:border-stone-800 bg-[#FAF7F2] dark:bg-stone-900/60">
 
-              <!-- Empty State -->
+              <p *ngIf="catalogueFailed" role="alert">We couldn’t load the items. <button class="underline" (click)="loadCatalogueItems()">Try again</button></p>
               <div *ngIf="hamperItems.length === 0" class="h-full flex flex-col items-center justify-center py-6 text-center space-y-2">
                 <div class="w-10 h-10 rounded-xl bg-white dark:bg-stone-800 text-stone-300 dark:text-stone-600 flex items-center justify-center text-lg shadow-2xs">
                   <i class="fa-solid fa-basket-shopping"></i>
@@ -618,10 +619,10 @@ interface ItemVisualMeta {
                   type="button"
                   (click)="addCustomHamperToCartAndCheckout()"
                   [disabled]="hamperItems.length === 0"
-                  class="w-full py-2.5 px-3 rounded-xl bg-[#57251C] hover:bg-[#3D1A13] text-white text-xs font-bold uppercase tracking-wider transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-1.5 shadow-sm active:scale-98"
+                  class="shop-action w-full py-2.5 px-3 text-sm font-bold transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-1.5 shadow-sm active:scale-98"
                 >
                   <i class="fa-solid fa-cart-shopping text-xs"></i>
-                  <span>Add Hamper to Cart &amp; Checkout (₹{{ estimatedCatalogueSubtotal }})</span>
+                  <span>Add hamper to cart (₹{{ estimatedCatalogueSubtotal }})</span>
                 </button>
 
                 <div class="grid grid-cols-2 gap-1.5">
@@ -1005,8 +1006,11 @@ export class BuildHamperPageComponent implements OnInit {
     } catch { }
   }
 
+  catalogueFailed = false;
+
   async loadCatalogueItems() {
     this.isLoadingItems = true;
+    this.catalogueFailed = false;
     this.cdr.markForCheck();
 
     try {
@@ -1019,7 +1023,8 @@ export class BuildHamperPageComponent implements OnInit {
         .eq('is_active', true)
         .order('price', { ascending: true });
 
-      if (!error && data && data.length > 0) {
+      if (error) throw error;
+      if (data?.length) {
         this.allCatalogueProducts = data.map((item: any) => {
           const basePrice = Number(item.price || 0);
           const finalPrice = this.customHamperService.calculateCustomerItemPrice(basePrice, this.hamperMarkupConfig);
@@ -1044,10 +1049,11 @@ export class BuildHamperPageComponent implements OnInit {
           };
         });
       } else {
-        this.loadFallbackItems();
+        this.allCatalogueProducts = [];
       }
     } catch {
-      this.loadFallbackItems();
+      this.catalogueFailed = true;
+      this.allCatalogueProducts = [];
     } finally {
       this.isLoadingItems = false;
       this.cdr.markForCheck();
@@ -1058,46 +1064,6 @@ export class BuildHamperPageComponent implements OnInit {
     if (!name) return 'Artisanal Treat';
     const cleaned = name.replace(/^\d+\s+/, '').trim();
     return cleaned.replace(/\b([a-z])/g, (_, char) => char.toUpperCase());
-  }
-
-  private loadFallbackItems() {
-    const fallbackList = [
-      { id: 10, name: 'Pooja Diya', price: 49 },
-      { id: 11, name: 'Essence Candle', price: 10 },
-      { id: 12, name: 'Almonds (Badam)', price: 20 },
-      { id: 13, name: 'Cashew (Kaju)', price: 20 },
-      { id: 14, name: 'Pistachio (Pista)', price: 20 },
-      { id: 15, name: 'Personalized Greeting Card', price: 50 },
-      { id: 16, name: 'Karanji', price: 15 },
-      { id: 17, name: 'Chakli', price: 7.5 },
-      { id: 18, name: 'Methi Ladoo', price: 10 },
-      { id: 19, name: 'Besan Ladoo', price: 10 },
-      { id: 20, name: 'Rawa Ladoo', price: 10 },
-      { id: 21, name: 'Chivda', price: 10 },
-      { id: 22, name: 'Shankar Pali', price: 10 },
-      { id: 23, name: 'Peanut Chikki', price: 10 },
-      { id: 24, name: 'Artisanal Hamper Box', price: 10 },
-      { id: 9, name: 'Festive Hair Clip', price: 7 }
-    ];
-
-    this.allCatalogueProducts = fallbackList.map(item => {
-      const basePrice = item.price;
-      const finalPrice = this.customHamperService.calculateCustomerItemPrice(basePrice, this.hamperMarkupConfig);
-      const markupDiff = finalPrice - basePrice;
-      return {
-        uid: `inclusion-${item.id}`,
-        itemType: 'catalogue_inclusion',
-        inclusionId: item.id,
-        name: item.name,
-        description: '',
-        basePrice: basePrice,
-        markupAmount: markupDiff,
-        price: finalPrice,
-        isPriceConfirmed: true,
-        quantity: 1,
-        category: this.getItemVisual(item.name).category
-      };
-    });
   }
 
   getItemVisual(name: string): ItemVisualMeta {

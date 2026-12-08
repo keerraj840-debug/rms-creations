@@ -48,54 +48,6 @@ import { PwaService } from '../../services/pwa.service';
       </div>
     </div>
 
-    <!-- 2. UNOBTRUSIVE DESKTOP-ONLY INSTALL TOAST (NEVER BLOCKS MOBILE SHOPPING) -->
-    <div
-      *ngIf="pwaService.canInstall() && !pwaService.isInstalled()"
-      class="hidden sm:block fixed bottom-6 right-6 z-40 max-w-xs animate-in slide-in-from-bottom-3 duration-300 pointer-events-auto"
-    >
-      <div
-        class="rounded-2xl bg-[#FFFDFC]/95 dark:bg-[#1E1916]/95 border border-[#EADFD2] dark:border-[#3D302A] p-3.5 shadow-xl backdrop-blur-md text-[#57251C] dark:text-[#F4F1ED]"
-      >
-        <div class="flex items-center gap-3">
-          <img
-            src="assets/icons/icon-192.png"
-            alt="RMS App"
-            class="h-10 w-10 shrink-0 rounded-xl object-cover ring-1 ring-[#9C4738]/20 shadow-xs"
-          />
-          <div class="flex-1 min-w-0">
-            <h4 class="font-serif text-xs font-bold leading-tight">Install RMS App</h4>
-            <p class="text-[11px] text-[#7A6C5E] dark:text-[#C5A393] line-clamp-1 mt-0.5">Quick access from desktop</p>
-          </div>
-          <button
-            type="button"
-            (click)="pwaService.dismissInstallPrompt(30)"
-            aria-label="Close install prompt"
-            class="text-[#9D7B6C] hover:text-[#57251C] dark:hover:text-white p-1 transition cursor-pointer"
-            title="Dismiss"
-          >
-            <i class="fa-solid fa-xmark text-xs"></i>
-          </button>
-        </div>
-
-        <div class="mt-2.5 flex items-center gap-2">
-          <button
-            type="button"
-            (click)="pwaService.promptInstall()"
-            class="flex-1 py-1.5 px-3 rounded-lg bg-[#9C4738] hover:bg-[#BA5E4E] text-white text-[11px] font-bold shadow-xs transition cursor-pointer text-center"
-          >
-            <i class="fa-solid fa-download mr-1"></i> Install
-          </button>
-          <button
-            type="button"
-            (click)="pwaService.dismissInstallPrompt(30)"
-            class="py-1.5 px-2.5 rounded-lg border border-[#D9C3B9]/60 dark:border-[#3D302A] text-[11px] text-[#7A6C5E] dark:text-[#C5A393] hover:bg-black/5 transition cursor-pointer"
-          >
-            Not now
-          </button>
-        </div>
-      </div>
-    </div>
-
     <!-- 3. COMPACT GUIDED INSTALLATION MODAL (EXPLICIT USER-TRIGGERED ONLY) -->
     <div
       *ngIf="pwaService.showInstallGuide()"

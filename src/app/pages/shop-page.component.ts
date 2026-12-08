@@ -5,37 +5,16 @@ import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { SiteLayoutComponent } from '../shared/site-layout.component';
 import { SeoService } from '../shared/seo.service';
-import { SupabaseService } from '../services/supabase.service';
+import { StorefrontCatalogService, ShopProduct } from '../services/storefront-catalog.service';
 import { CartService, CartItem } from '../services/cart.service';
 
-export interface ShopProduct {
-  id: number;
-  name: string;
-  description: string;
-  price: number;
-  originalPrice?: number;
-  category: string;
-  categoryId?: number;
-  image: string;
-  images: string[];
-  badge?: string;
-  inStock: boolean;
-}
-
-export function isWithinDateWindow(fromDate?: string | null, toDate?: string | null): boolean {
-  if (!fromDate && !toDate) return true;
-  const todayStr = new Date().toISOString().slice(0, 10);
-  if (fromDate && todayStr < fromDate) return false;
-  if (toDate && todayStr > toDate) return false;
-  return true;
-}
-
+export type { ShopProduct } from '../services/storefront-catalog.service';
 @Component({
   selector: 'app-shop-page',
   standalone: true,
   imports: [CommonModule, RouterLink, FormsModule, SiteLayoutComponent],
   template: `
-    <app-site-layout>
+    <app-site-layout [hideFloatingAction]="true">
       <div class="page-shell bg-[#FAF7F2] dark:bg-[#14110F] min-h-screen text-[#2E2825] dark:text-[#F4F1ED] transition-colors duration-300 pb-28 sm:pb-20">
 
         <!-- MAIN SHOP CONTENT -->
@@ -45,14 +24,10 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-[#EADFD2]/70 dark:border-white/10">
             <div>
               <h1 class="font-serif text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-[#2E2825] dark:text-[#F4F1ED]">
-                Shop Gift Hampers
+                Shop hampers
               </h1>
             </div>
-            <div class="hidden sm:flex items-center gap-2 text-xs text-[#7A6C5E] dark:text-[#C5A393]">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-200/50 dark:border-emerald-800/40">
-                <i class="fa-solid fa-truck-fast text-[11px]"></i> Safe Doorstep Delivery
-              </span>
-            </div>
+
           </div>
 
           <!-- SEARCH & FILTER TOOLBAR -->
@@ -76,7 +51,7 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
 
               <!-- Sorting, Count & Mobile Layout Switcher -->
               <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-                <span class="text-xs font-medium text-[#7A6C5E] dark:text-[#C5A393]">
+                <span *ngIf="!loading && !catalogFailed" class="text-xs font-medium text-[#7A6C5E] dark:text-[#C5A393]">
                   Showing <strong class="text-[#2E2825] dark:text-[#F4F1ED] font-bold">{{ filteredProducts.length }}</strong> products
                 </span>
 
@@ -169,16 +144,16 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
             <p class="mt-4 text-xs font-bold text-[#7A6C5E] dark:text-[#C5A393]">Loading store catalog...</p>
           </div>
 
-          <!-- EMPTY STATE -->
-          <div *ngIf="!loading && filteredProducts.length === 0" class="py-16 sm:py-20 text-center bg-white dark:bg-[#1E1916] rounded-3xl border border-dashed border-[#EADFD2] dark:border-white/10 p-6 sm:p-8 max-w-md mx-auto my-8 shadow-xs">
+          <p *ngIf="catalogFailed" role="alert" class="py-8">We couldn’t load the hampers. <button class="underline" (click)="loadCatalog()">Try again</button></p>
+          <div *ngIf="!loading && !catalogFailed && filteredProducts.length === 0" class="py-16 sm:py-20 text-center bg-white dark:bg-[#1E1916] rounded-3xl border border-dashed border-[#EADFD2] dark:border-white/10 p-6 sm:p-8 max-w-md mx-auto my-8 shadow-xs">
             <div class="w-14 h-14 rounded-2xl bg-[#FAF7F2] dark:bg-white/5 text-[#9C4738] dark:text-[#EB9D8E] flex items-center justify-center text-2xl mx-auto">
               <i class="fa-solid fa-bag-shopping"></i>
             </div>
-            <h3 class="mt-4 font-serif text-lg font-bold text-[#2E2825] dark:text-[#F4F1ED]">No products match your filter</h3>
-            <p class="mt-1.5 text-xs text-[#7A6C5E] dark:text-[#C5A393]">Try clearing search keywords or selecting "All Categories".</p>
+            <h3 class="mt-4 font-serif text-lg font-bold text-[#2E2825] dark:text-[#F4F1ED]">{{ products.length ? 'No hampers match your filters' : 'There are no hampers available right now' }}</h3>
+            <p *ngIf="products.length" class="mt-1.5 text-xs text-[#7A6C5E] dark:text-[#C5A393]">Try clearing search keywords or selecting "All Categories".</p>
             <button
               type="button"
-              (click)="resetFilters()"
+              *ngIf="products.length" (click)="resetFilters()"
               class="mt-5 px-5 py-2.5 rounded-full bg-[#9C4738] text-white text-xs font-bold hover:bg-[#883B2D] transition cursor-pointer active:scale-95"
             >
               Reset All Filters
@@ -190,7 +165,7 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
             *ngIf="!loading && filteredProducts.length > 0"
             [ngClass]="mobileViewMode === 'single'
               ? 'grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5'
-              : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-3.5 lg:gap-4'"
+              : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-3 gap-2.5 sm:gap-3.5 lg:gap-4'"
             class="mt-3.5 sm:mt-5"
           >
             <ng-container *ngFor="let product of filteredProducts">
@@ -198,17 +173,17 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
               <!-- VIEW MODE 1: COMPACT BOUTIQUE GRID (BALANCED, NON-BULKY) -->
               <div
                 *ngIf="mobileViewMode === 'grid'"
-                class="group bg-white dark:bg-[#1E1916] rounded-2xl border border-[#EADFD2]/80 dark:border-white/10 overflow-hidden shadow-2xs hover:shadow-md hover:border-[#9C4738]/50 transition-all duration-200 flex flex-col justify-between"
+                class="group border-b border-[#EADFD2]/80 dark:border-white/10 overflow-hidden transition-all duration-200 flex flex-col justify-between"
               >
                 <!-- Card Media & Badges (Controlled Aspect Ratio & Framing) -->
                 <div
-                  class="relative aspect-[4/3] overflow-hidden bg-[#FAF7F2] dark:bg-[#251F1C] cursor-pointer"
+                  class="relative aspect-square overflow-hidden bg-[#FAF7F2] dark:bg-[#251F1C] cursor-pointer"
                   [routerLink]="['/product', product.id]"
                 >
                   <img
                     [src]="product.image"
                     [alt]="product.name"
-                    class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    class="w-full h-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                   />
 
@@ -228,11 +203,12 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
                   <div>
                     <h3
                       [routerLink]="['/product', product.id]"
-                      class="font-medium text-xs sm:text-[13px] text-[#2E2825] dark:text-[#F4F1ED] group-hover:text-[#9C4738] dark:group-hover:text-[#EB9D8E] transition-colors cursor-pointer line-clamp-2 leading-tight min-h-[2rem]"
+                      class="font-medium text-base sm:text-xl text-[#2E2825] dark:text-[#F4F1ED] group-hover:text-[#9C4738] dark:group-hover:text-[#EB9D8E] transition-colors cursor-pointer line-clamp-2 leading-tight min-h-[2rem]"
                       [title]="product.name"
                     >
                       {{ product.name }}
                     </h3>
+                    <p class="text-sm leading-relaxed line-clamp-3">{{ product.description }}</p>
                   </div>
 
                   <!-- Price & Compact Stepper / Add Button -->
@@ -279,11 +255,11 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
                         *ngIf="getCartQty(product.id) === 0"
                         type="button"
                         (click)="addToCart(product, 1, $event)"
-                        class="h-7 sm:h-8 px-2 sm:px-2.5 rounded-lg bg-[#57251C] dark:bg-[#C56D5B] hover:bg-[#9C4738] text-white text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-2xs active:scale-90 cursor-pointer whitespace-nowrap"
+                        class="h-7 sm:h-8 px-2 sm:px-2.5 shop-action text-[10px] sm:text-xs font-bold transition-all flex items-center gap-1 shadow-2xs active:scale-90 cursor-pointer whitespace-nowrap"
                         [title]="'Add ' + product.name + ' to Cart'"
                       >
                         <i class="fa-solid fa-plus text-[8px]"></i>
-                        <span>ADD</span>
+                        <span>Add</span>
                       </button>
                     </div>
                   </div>
@@ -303,7 +279,7 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
                   <img
                     [src]="product.image"
                     [alt]="product.name"
-                    class="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-105"
+                    class="w-full h-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
                     loading="lazy"
                   />
                   <span *ngIf="product.originalPrice && product.originalPrice > product.price" class="absolute top-1 right-1 px-1 py-0.5 rounded text-[8px] font-bold bg-emerald-600 text-white">
@@ -365,10 +341,10 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
                         *ngIf="getCartQty(product.id) === 0"
                         type="button"
                         (click)="addToCart(product, 1, $event)"
-                        class="h-7 sm:h-8 px-3 rounded-lg bg-[#57251C] dark:bg-[#C56D5B] hover:bg-[#9C4738] text-white text-xs font-bold transition flex items-center gap-1 shadow-2xs active:scale-90 cursor-pointer"
+                        class="h-7 sm:h-8 px-3 shop-action text-xs font-bold transition flex items-center gap-1 shadow-2xs active:scale-90 cursor-pointer"
                       >
                         <i class="fa-solid fa-plus text-[8px]"></i>
-                        <span>ADD</span>
+                        <span>Add</span>
                       </button>
                     </div>
                   </div>
@@ -413,7 +389,8 @@ export function isWithinDateWindow(fromDate?: string | null, toDate?: string | n
   `
 })
 export class ShopPageComponent implements OnInit, OnDestroy {
-  private readonly supabase = inject(SupabaseService);
+  private readonly catalog = inject(StorefrontCatalogService);
+  catalogFailed = false;
   private readonly seo = inject(SeoService);
   private readonly route = inject(ActivatedRoute);
   public readonly cartService = inject(CartService);
@@ -497,73 +474,11 @@ export class ShopPageComponent implements OnInit, OnDestroy {
   async loadCatalog() {
     try {
       this.loading = true;
-      const [pRes, cRes] = await Promise.all([
-        this.supabase.from('products').select('*').eq('is_active', true).order('id', { ascending: false }),
-        this.supabase.from('categories').select('*').eq('is_active', true)
-      ]);
-
-      const catMap = new Map<number, any>();
-      const activeCategoryIds = new Set<number>();
-
-      if (cRes.data) {
-        cRes.data.forEach((c: any) => {
-          if (isWithinDateWindow(c.from_date, c.to_date)) {
-            catMap.set(Number(c.id), c);
-            activeCategoryIds.add(Number(c.id));
-          }
-        });
-        const activeCatNames = Array.from(catMap.values()).map((c: any) => c.name).filter(Boolean);
-        this.availableCategories = ['All', ...new Set(activeCatNames)];
-      }
-
-      if (pRes.data && pRes.data.length > 0) {
-        this.products = pRes.data
-          .filter((p: any) => {
-            // 1. Check product's own active date window
-            if (!isWithinDateWindow(p.from_date, p.to_date)) return false;
-
-            // 2. Check if the mapped category exists and is within its active date window
-            if (p.category_id && !activeCategoryIds.has(Number(p.category_id))) {
-              return false;
-            }
-
-            return true;
-          })
-          .map((p: any) => {
-            const cat = catMap.get(Number(p.category_id));
-            const catName = cat?.name || 'Gift Hamper';
-            const extractedPrice = parseInt(p.name.match(/₹(\d+)/)?.[1] || String(cat?.price || 199), 10);
-            const rawPrice = Number(p.price || 0);
-            const rawSellingPrice = Number(p.selling_price || 0);
-            let finalPrice = rawSellingPrice || rawPrice || (isNaN(extractedPrice) || extractedPrice <= 0 ? 199 : extractedPrice);
-            let originalPrice: number | undefined = undefined;
-
-            // Genuine pricing rule: only display originalPrice when database has a higher base price than the selling price
-            if (rawPrice > 0 && rawSellingPrice > 0 && rawPrice > rawSellingPrice) {
-              finalPrice = rawSellingPrice;
-              originalPrice = rawPrice;
-            }
-
-            const image = (p.images && p.images[0]) || cat?.image || 'assets/banners/banner.png';
-
-            return {
-              id: Number(p.id),
-              name: p.name,
-              description: p.description || 'Thoughtfully curated handcrafted gift creation.',
-              price: Number(finalPrice),
-              originalPrice: originalPrice,
-              category: catName,
-              categoryId: Number(p.category_id),
-              image: image,
-              images: p.images && p.images.length > 0 ? p.images : [image],
-              badge: p.badge || undefined,
-              inStock: true
-            };
-          });
-      } else {
-        this.products = [];
-      }
+      this.catalogFailed = false;
+      this.products = await this.catalog.available();
+      this.availableCategories = ['All', ...new Set(this.products.map(p => p.category))];
     } catch {
+      this.catalogFailed = true;
       this.products = [];
     } finally {
       this.loading = false;

@@ -470,3 +470,11 @@
   display: none;
 }
 
+
+/* Shared typography and primary action for the customer storefront. */
+:is(app-home-page, app-shop-page, app-product-detail-page, app-build-hamper-page, app-cart-page) :is(h1,h2,h3) {
+  font-family: Georgia, serif;
+}
+.shop-action { background: #863c3d; color: white; border-radius: 999px; }
+.shop-action:hover { background: #6d2e31; }
+.studio-title { font-size: 1.35rem; font-weight: 500; line-height: 1.15; }

@@ -105,14 +105,6 @@ export interface ProductDetail {
               <div class="lg:col-span-6 flex flex-col justify-between space-y-6">
                 <div>
                   
-                  <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40">
-                      In Stock &amp; Ready to Ship
-                    </span>
-                    <span class="text-[11px] text-[#7A6C5E] dark:text-[#C5A393]">•</span>
-                    <span class="text-[11px] text-[#7A6C5E] dark:text-[#C5A393] font-medium">Product #{{ product.id }}</span>
-                  </div>
-
                   <!-- Product Title -->
                   <h1 class="mt-3 font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#2E2825] dark:text-[#F4F1ED] tracking-tight leading-tight">
                     {{ product.name }}
@@ -273,7 +265,7 @@ export interface ProductDetail {
                       <button 
                         type="button" 
                         (click)="onAddToCart()"
-                        class="flex-1 min-h-[48px] py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#57251C] to-[#9C4738] hover:from-[#451B14] hover:to-[#883B2D] text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-98 transition flex items-center justify-center gap-2.5 cursor-pointer"
+                        class="flex-1 min-h-[48px] py-3.5 px-6 shop-action text-white font-bold text-sm shadow-md hover:shadow-lg active:scale-98 transition flex items-center justify-center gap-2.5 cursor-pointer"
                       >
                         <i class="fa-solid fa-bag-shopping text-base"></i>
                         <span>{{ cartItemQty > 0 ? ('Add (' + quantity + ' more) — ₹' + (product.price * quantity)) : ('Add ' + (quantity > 1 ? (quantity + ' Items') : 'to Cart') + ' — ₹' + (product.price * quantity)) }}</span>
@@ -407,7 +399,7 @@ export interface ProductDetail {
             <button 
               type="button"
               (click)="onAddToCart()"
-              class="min-h-[38px] px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#57251C] to-[#9C4738] hover:from-[#451B14] hover:to-[#883B2D] text-white font-bold text-xs uppercase tracking-wider shadow-md active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              class="min-h-[38px] px-3.5 py-2 shop-action text-white font-bold text-xs uppercase tracking-wider shadow-md active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <i class="fa-solid fa-bag-shopping text-xs"></i>
               <span>{{ cartItemQty > 0 ? ('Add (' + quantity + ')') : 'Add to Cart' }}</span>
@@ -511,23 +503,20 @@ export class ProductDetailPageComponent implements OnInit, OnDestroy {
           if (c) catName = c.name;
         }
 
-        const extractedPrice = parseInt(p.name.match(/₹(\d+)/)?.[1] || '199', 10);
-        const rawPrice = Number(p.price || 0);
-        const rawSellingPrice = Number(p.selling_price || 0);
-        let finalPrice = rawSellingPrice || rawPrice || (isNaN(extractedPrice) || extractedPrice <= 0 ? 199 : extractedPrice);
-        let originalPrice: number | undefined = undefined;
-
-        if (rawPrice > 0 && rawSellingPrice > 0 && rawPrice > rawSellingPrice) {
-          finalPrice = rawSellingPrice;
-          originalPrice = rawPrice;
+        const rawPrice = Number(p.price);
+        const finalPrice = Number(p.selling_price) || rawPrice;
+        if (!(finalPrice > 0)) {
+          this.product = null;
+          this.inclusionItems = [];
+          return;
         }
-
+        const originalPrice = rawPrice > finalPrice ? rawPrice : finalPrice;
         const images = p.images && p.images.length > 0 ? p.images : ['assets/banners/banner.png'];
 
         this.product = {
           id: p.id,
           name: p.name,
-          description: p.description || 'Thoughtfully curated handcrafted gift creation with premium packaging.',
+          description: p.description || '',
           price: Number(finalPrice),
           originalPrice: originalPrice || Number(finalPrice),
           category: catName,

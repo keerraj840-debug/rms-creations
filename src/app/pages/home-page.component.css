@@ -1,0 +1,32 @@
+.studio { --ink:#39251f; --accent:#903e42; --line:#cdb8aa; background:#faf5ed; color:var(--ink); padding:clamp(16px,4vw,60px) max(5vw,calc((100vw - 1200px)/2)); }
+:host-context(.dark) .studio { background:#211b19; --ink:#fff2e7; --accent:#f1b1ac; --line:#71564e; }
+.opening,.custom { display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:clamp(24px,6vw,92px); }
+figure { margin:0;position:relative; }
+figure img,.gifts img,.custom img { border-radius:var(--radius-2xl,1rem); }
+figure img { width:100%;height:clamp(330px,35vw,480px);object-fit:cover;object-position:50% 48%; }
+figcaption a { display:block;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem; }
+h1,h2,h3 { color:var(--ink); font-family:Georgia,serif;font-weight:normal;letter-spacing:-.035em;line-height:1.04; }
+h1 { font-size:clamp(3rem,6.4vw,5.8rem); }
+h1 em { color:var(--accent); }
+h2 { font-size:clamp(1.9rem,3.7vw,3.4rem); }
+h3 { font-size:clamp(1.25rem,2vw,1.7rem);margin:14px 0 6px; }
+.intro p,.custom p,.bulk p { max-width:42ch;line-height:1.55;margin:18px 0 22px; }
+.actions,header { display:flex;align-items:center;gap:20px; }
+.shop-action { display:inline-block;background:#863c3d;color:white;padding:12px 20px;font-weight:650; }
+.quiet,figcaption a:hover,.gifts a:hover h3 { text-decoration:underline;text-underline-offset:4px; }
+.shelf,.custom,.bulk { margin-top:clamp(32px,5vw,72px);border-top:3px double var(--line);padding-top:24px; }
+header { justify-content:space-between;margin-bottom:22px; }
+.gifts { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px 24px; }
+.gifts img { width:100%;aspect-ratio:1;object-fit:contain;background:#f1e6db; }
+.gifts p { margin-top:6px;font-size:.94rem;line-height:1.5; }
+.custom img { width:100%;max-height:320px;object-fit:cover; }
+.bulk p { max-width:62ch; }
+@media(max-width:650px){
+ .opening { grid-template-columns:1fr;gap:16px; }
+ figure img { height:235px; }
+ .intro h1 br {display:none} .intro h1 em::before {content:' '}
+ .intro p,.custom p { margin:8px 0 14px; }
+ .gifts { grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px; }
+ header { align-items:baseline;gap:10px; } header a { font-size:.85rem; }
+ .custom { grid-template-columns:1fr;gap:16px; } .custom img { max-height:240px; }
+}

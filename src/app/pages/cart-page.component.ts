@@ -44,14 +44,8 @@ import { ModalComponent } from '../shared/ui/modal.component';
                 <i class="fa-solid fa-arrow-left"></i>
               </a>
               <div>
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                  <span class="inline-flex items-center gap-1 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider text-[#9C4738] dark:text-[#EB9D8E] bg-[#9C4738]/10 px-2 py-0.5 rounded-full border border-[#9C4738]/20">
-                    <i class="fa-solid fa-bolt text-[8px]"></i> 1-Step Checkout
-                  </span>
-                  <span class="text-[10px] sm:text-xs text-[#7A6C5E] dark:text-[#A8988C] hidden sm:inline">• Doorstep Delivery across India</span>
-                </div>
                 <h1 class="font-serif text-lg sm:text-3xl font-bold tracking-tight text-[#2E2825] dark:text-[#F4F1ED] mt-0.5 sm:mt-1">
-                  Cart &amp; Checkout
+                  Your cart
                 </h1>
               </div>
             </div>
@@ -66,7 +60,7 @@ import { ModalComponent } from '../shared/ui/modal.component';
               routerLink="/shop" 
               class="sm:hidden text-[11px] font-bold text-[#9C4738] dark:text-[#EB9D8E] hover:underline"
             >
-              + Add Items
+              Shop hampers
             </a>
           </div>
           
@@ -79,14 +73,14 @@ import { ModalComponent } from '../shared/ui/modal.component';
               Your Cart is Empty
             </h2>
             <p class="mt-2 text-xs sm:text-sm text-[#7A6C5E] dark:text-[#C5A393] max-w-sm mx-auto leading-relaxed">
-              You haven't added any gift hampers yet. Explore our bestselling collections, artisanal boxes, and festive specials!
+              Choose a hamper to see your items and total here.
             </p>
             <div class="mt-7 flex flex-wrap justify-center gap-3">
               <a 
                 routerLink="/shop" 
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#9C4738] hover:bg-[#853C2F] text-white text-xs font-bold uppercase tracking-wider shadow-md transition active:scale-95"
+                class="shop-action inline-flex items-center gap-2 px-6 py-3 text-sm font-bold transition active:scale-95"
               >
-                <span>Browse Catalog</span>
+                <span>Shop all hampers</span>
                 <i class="fa-solid fa-arrow-right text-[11px]"></i>
               </a>
             </div>
@@ -449,7 +443,6 @@ import { ModalComponent } from '../shared/ui/modal.component';
                     <div class="space-y-0.5">
                       <div class="flex items-center gap-2 flex-wrap">
                         <span class="font-bold text-xs sm:text-sm text-[#2E2825] dark:text-[#F4F1ED]">Cash / UPI on Delivery (COD)</span>
-                        <span class="text-[9px] font-bold bg-[#9C4738] text-white px-1.5 py-0.5 rounded">Safe &amp; Verified</span>
                       </div>
                       <p class="text-[11px] text-[#7A6C5E] dark:text-[#C5A393] leading-relaxed">
                         Pay with Cash or scan QR via UPI (GPay, PhonePe, Paytm) upon parcel arrival.

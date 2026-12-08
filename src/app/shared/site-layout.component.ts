@@ -109,7 +109,7 @@ import { LogoutModalComponent } from './ui/logout-modal.component';
                 aria-label="Install App on Device"
               >
                 <i class="fa-solid fa-download text-xs"></i>
-                <span>Install App</span>
+
               </button>
 
               <!-- Dark / Light Theme Switcher Button -->
@@ -547,7 +547,7 @@ import { LogoutModalComponent } from './ui/logout-modal.component';
                 class="hover:text-white transition-colors inline-flex items-center gap-1.5 text-xs text-[#EB9D8E] font-bold cursor-pointer"
               >
                 <i class="fa-solid fa-download text-xs text-[#EB9D8E]"></i>
-                <span>Install App</span>
+
               </button>
               <span *ngIf="!pwaService.isInstalled()">&bull;</span>
               <span class="text-[10px] text-[#D9C3B9]/60 font-mono">v{{ pwaService.currentVersion() }}</span>
